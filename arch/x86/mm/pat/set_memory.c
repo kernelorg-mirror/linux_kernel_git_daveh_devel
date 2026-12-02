@@ -1747,8 +1747,14 @@ static int populate_pud(struct cpa_data *cpa, unsigned long start, p4d_t *p4d,
 		pud++;
 	}
 
-	/* Map trailing leftover */
-	if (start < end) {
+	/*
+	 * Map trailing leftover. Without 1G pages this can span several
+	 * PUD entries, and populate_pmd() only fills the PMD page of the
+	 * one PUD entry it is handed, so walk it one PUD entry at a time.
+	 */
+	while (start < end) {
+		unsigned long pud_end = pud_addr_end(start, end);
+		unsigned long num_pages = (pud_end - start) >> PAGE_SHIFT;
 		long tmp;
 
 		pud = pud_offset(p4d, start);
@@ -1756,12 +1762,12 @@ static int populate_pud(struct cpa_data *cpa, unsigned long start, p4d_t *p4d,
 			if (alloc_pmd_page(pud))
 				return -1;
 
-		tmp = populate_pmd(cpa, start, end, cpa->numpages - cur_pages,
-				   pud, pgprot);
+		tmp = populate_pmd(cpa, start, pud_end, num_pages, pud, pgprot);
 		if (tmp < 0)
 			return cur_pages;
 
 		cur_pages += tmp;
+		start = pud_end;
 	}
 	return cur_pages;
 }
