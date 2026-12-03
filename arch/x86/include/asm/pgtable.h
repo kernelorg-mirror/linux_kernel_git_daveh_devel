@@ -1091,7 +1091,8 @@ static inline pud_t *p4d_pgtable(p4d_t p4d)
 
 static inline int p4d_bad(p4d_t p4d)
 {
-	unsigned long ignore_flags = _KERNPG_TABLE | _PAGE_USER;
+	unsigned long ignore_flags = _KERNPG_TABLE | _PAGE_USER |
+				     _PAGE_NOPTISHADOW;
 
 	if (IS_ENABLED(CONFIG_MITIGATION_PAGE_TABLE_ISOLATION))
 		ignore_flags |= _PAGE_NX;
@@ -1134,7 +1135,7 @@ static inline p4d_t *p4d_offset(pgd_t *pgd, unsigned long address)
 
 static inline int pgd_bad(pgd_t pgd)
 {
-	unsigned long ignore_flags = _PAGE_USER;
+	unsigned long ignore_flags = _PAGE_USER | _PAGE_NOPTISHADOW;
 
 	if (!pgtable_l5_enabled())
 		return 0;
