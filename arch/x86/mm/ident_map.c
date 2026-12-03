@@ -110,6 +110,9 @@ static int ident_pud_init(struct x86_mapping_info *info, pud_t *pud_page,
 		/* Is using a gbpage allowed? */
 		use_gbpage = info->direct_gbpages;
 
+		/* Don't use gbpage if the physical address is not 1GB-aligned. */
+		use_gbpage &= ((info->offset & ~PUD_MASK) == 0);
+
 		/* Don't use gbpage if it maps more than the requested region. */
 		/* at the beginning: */
 		use_gbpage &= ((addr & ~PUD_MASK) == 0);
